@@ -1,7 +1,12 @@
-import { exportReintegros, exportTransferenciasCSV, exportHistorialCompleto } from '../../utils/export.js'
-
-export default function AdminExport({ users, allTxs, disabled }) {
+export default function AdminExport({ sessionId, disabled }) {
   if (disabled) return null
+
+  const base = `http://localhost:3001/api/export`
+
+  const download = type => {
+    window.open(`${base}/${type}?sessionId=${sessionId}`, '_blank')
+  }
+
   return (
     <div style={{
       display:'flex', gap:8, flexWrap:'wrap',
@@ -13,24 +18,24 @@ export default function AdminExport({ users, allTxs, disabled }) {
       <span style={{ fontSize:12, color:'#7a8fa6', marginRight:4 }}>Exportar:</span>
       <button
         className="btn btn-teal btn-sm"
-        onClick={() => exportReintegros(users)}
-        title="Exporta tabla de usuarios con niveles y cashback"
+        onClick={() => download('reintegros')}
+        title="Usuarios con niveles, cashback y hash blockchain"
       >
         📊 Reintegros .xlsx
       </button>
       <button
         className="btn btn-outline btn-sm"
-        onClick={() => exportTransferenciasCSV(users)}
-        title="Solo Usuario, Cuenta y Cashback USDT para transferencias"
+        onClick={() => download('transferencias')}
+        title="Solo Usuario, Cuenta y Cashback USDT para BanexTransfer"
       >
         📋 Transferencias .csv
       </button>
       <button
         className="btn btn-outline btn-sm"
-        onClick={() => exportHistorialCompleto(allTxs)}
-        title="Todas las transacciones con cashback y puntos calculados"
+        onClick={() => download('fraude')}
+        title="Transacciones sospechosas con tipo de alerta"
       >
-        📁 Historial completo .xlsx
+        🚨 Fraude .xlsx
       </button>
     </div>
   )

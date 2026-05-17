@@ -1,14 +1,16 @@
-export const TAB_IDS = ['users','pagoQR','cobroQR','depositos','retiros','transfers','extracto']
+export const TAB_IDS = ['users','pagoQR','cobroQR','depositos','retiros','transfers','extracto','fraude','blockchain']
 
 export default function AdminTabs({ active, onChange, counts }) {
   const tabs = [
-    { id:'users',     label:'👥 Usuarios',    count: counts.users     },
-    { id:'pagoQR',    label:'📲 Pago QR',     count: counts.pagoQR    },
-    { id:'cobroQR',   label:'🏪 Cobro QR',    count: counts.cobroQR   },
-    { id:'depositos', label:'⬇️ Depósitos',   count: counts.depositos },
-    { id:'retiros',   label:'⬆️ Retiros',     count: counts.retiros   },
-    { id:'transfers', label:'↔️ Transfers',   count: counts.transfers },
-    { id:'extracto',  label:'📄 Extracto',    count: counts.extracto  },
+    { id:'users',      label:'👥 Usuarios',    count: counts.users      },
+    { id:'pagoQR',     label:'📲 Pago QR',     count: counts.pagoQR     },
+    { id:'cobroQR',    label:'🏪 Cobro QR',    count: counts.cobroQR    },
+    { id:'depositos',  label:'⬇️ Depósitos',   count: counts.depositos  },
+    { id:'retiros',    label:'⬆️ Retiros',     count: counts.retiros    },
+    { id:'transfers',  label:'↔️ Transfers',   count: counts.transfers  },
+    { id:'extracto',   label:'📄 Extracto',    count: counts.extracto   },
+    { id:'fraude',     label:'🚨 Fraude',       count: counts.fraude     },
+    { id:'blockchain', label:'⛓️ Blockchain',  count: counts.blockchain },
   ]
 
   return (

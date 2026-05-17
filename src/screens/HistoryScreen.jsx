@@ -22,7 +22,7 @@ export default function HistoryScreen() {
     return sorted.filter(tx => {
       if (search && !tx.cotizacion.toLowerCase().includes(search.toLowerCase()) &&
           !tx.fecha.includes(search)) return false
-      if (statusF !== 'Todos' && tx.estado !== statusF) return falsegit init
+      if (statusF !== 'Todos' && tx.estado !== statusF) return false
       if (dateFrom) {
         const [fd,fm,fy] = (tx.fecha||'').split('/')
         const txD = new Date(+fy,+fm-1,+fd)

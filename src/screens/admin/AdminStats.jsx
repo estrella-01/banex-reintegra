@@ -1,14 +1,20 @@
 import { fmtBOB } from '../../utils/business.js'
 
 export default function AdminStats({ users, allTxs }) {
-  const totalCashUSDT = users.reduce((s, u) => s + u.totalCashbackUSDT, 0)
-  const totalBOB      = users.reduce((s, u) => s + u.totalBOB, 0)
-  const totalUSDT     = users.reduce((s, u) => s + u.totalUSDT, 0)
-  const tcProm        = allTxs.length
-    ? allTxs.reduce((s, t) => s + t.precio, 0) / allTxs.length
-    : 13.21
+  // Soporta tanto campos del servidor (cashbackUSDT) como del frontend (totalCashbackUSDT)
+  const totalCashUSDT = users.reduce((s, u) => s + (u.cashbackUSDT ?? u.totalCashbackUSDT ?? 0), 0)
+  const totalBOB      = users.reduce((s, u) => s + (u.totalBOB ?? 0), 0)
+  const totalUSDT     = users.reduce((s, u) => s + (u.totalUSDT ?? 0), 0)
+  const txCount       = users.reduce((s, u) => s + (u.pagos ?? u.txCount ?? 0), 0)
+  const tcProm        = allTxs?.length
+    ? allTxs.reduce((s, t) => s + (t.precio ?? 0), 0) / allTxs.length
+    : users.reduce((s, u) => s + (u.tcPromedio ?? 13.21), 0) / (users.length || 1)
+
   const byLevel = { Bronce: 0, Plata: 0, Oro: 0 }
-  users.forEach(u => { byLevel[u.nivel.name] = (byLevel[u.nivel.name] || 0) + 1 })
+  users.forEach(u => {
+    const name = u.nivel?.name ?? u.nivel ?? ''
+    if (byLevel[name] !== undefined) byLevel[name]++
+  })
 
   const stats = [
     { lbl:'Usuarios',       val: users.length,              color:'#EF9F27' },
@@ -16,7 +22,7 @@ export default function AdminStats({ users, allTxs }) {
     { lbl:'Volumen BOB',    val: fmtBOB(totalBOB),          color:'#EF9F27' },
     { lbl:'Volumen USDT',   val: totalUSDT.toFixed(2),      color:'#fff'    },
     { lbl:'TC Promedio',    val: tcProm.toFixed(4),          color:'#b8cad9' },
-    { lbl:'Transacciones',  val: allTxs.length,              color:'#b8cad9' },
+    { lbl:'Transacciones',  val: txCount || allTxs?.length || 0, color:'#b8cad9' },
   ]
 
   return (

@@ -37,36 +37,46 @@ function useSort(initCol, initDir = -1) {
 export function UsersTable({ users }) {
   const { sort, toggle, apply } = useSort('totalBOB')
   const rows = apply(users, ['usuario','cuenta'])
+  // Normaliza campos: soporta servidor (cashbackUSDT/pagos) y frontend (totalCashbackUSDT/txCount)
+  const norm = u => ({
+    ...u,
+    _cbBOB:  u.cashbackBOB  ?? u.totalCashbackBOB  ?? 0,
+    _cbUSDT: u.cashbackUSDT ?? u.totalCashbackUSDT ?? 0,
+    _puntos: u.puntos       ?? u.totalPuntos        ?? 0,
+    _pagos:  u.pagos        ?? u.txCount            ?? 0,
+    _nivel:  u.nivel?.name  ?? u.nivel              ?? '—',
+    _tc:     u.tcPromedio   ?? 13.21,
+  })
   return (
     <div className="tbl-wrap">
       <table>
         <thead><tr>
-          <Th col="usuario"           label="Usuario"        sort={sort} onSort={toggle}/>
-          <Th col="cuenta"            label="Cuenta"         sort={sort} onSort={toggle}/>
-          <Th col="totalBOB"          label="Total BOB"      sort={sort} onSort={toggle}/>
-          <Th col="totalUSDT"         label="Total USDT"     sort={sort} onSort={toggle}/>
+          <Th col="usuario"    label="Usuario"       sort={sort} onSort={toggle}/>
+          <Th col="cuenta"     label="Cuenta"        sort={sort} onSort={toggle}/>
+          <Th col="totalBOB"   label="Total BOB"     sort={sort} onSort={toggle}/>
+          <Th col="totalUSDT"  label="Total USDT"    sort={sort} onSort={toggle}/>
           <th>TC Prom</th>
           <th>Nivel</th>
-          <Th col="totalCashbackBOB"  label="Cashback BOB"   sort={sort} onSort={toggle}/>
-          <Th col="totalCashbackUSDT" label="Cashback USDT"  sort={sort} onSort={toggle}/>
-          <Th col="totalPuntos"       label="Puntos"         sort={sort} onSort={toggle}/>
-          <Th col="txCount"           label="Pagos"          sort={sort} onSort={toggle}/>
+          <th>Cashback BOB</th>
+          <th>Cashback USDT</th>
+          <th>Puntos</th>
+          <th>Pagos</th>
         </tr></thead>
         <tbody>
-          {rows.map(u => (
+          {rows.map(u => { const n = norm(u); return (
             <tr key={u.usuario}>
               <td style={{ fontWeight:600, color:'#fff' }}>{u.usuario}</td>
               <td style={{ color:'#7a8fa6' }}>{u.cuenta}</td>
               <td style={{ color:'#EF9F27', fontWeight:600 }}>{fmtBOB(u.totalBOB)}</td>
-              <td>{u.totalUSDT.toFixed(4)}</td>
-              <td>{u.tcPromedio.toFixed(4)}</td>
-              <td><span className="badge badge-teal">{u.nivel.name}</span></td>
-              <td>{fmtBOB(u.totalCashbackBOB)}</td>
-              <td style={{ color:'#2ECC71', fontWeight:600 }}>{u.totalCashbackUSDT.toFixed(4)}</td>
-              <td style={{ color:'#EF9F27' }}>{Math.round(u.totalPuntos).toLocaleString()}</td>
-              <td>{u.txCount}</td>
+              <td>{Number(u.totalUSDT).toFixed(4)}</td>
+              <td>{Number(n._tc).toFixed(4)}</td>
+              <td><span className="badge badge-teal">{n._nivel}</span></td>
+              <td>{fmtBOB(n._cbBOB)}</td>
+              <td style={{ color:'#2ECC71', fontWeight:600 }}>{Number(n._cbUSDT).toFixed(4)}</td>
+              <td style={{ color:'#EF9F27' }}>{Math.round(n._puntos).toLocaleString()}</td>
+              <td>{n._pagos}</td>
             </tr>
-          ))}
+          )})}
         </tbody>
       </table>
     </div>
@@ -217,6 +227,136 @@ export function ExtTable({ rows, emptyName }) {
           ))}
         </tbody>
       </table>
+    </div>
+  )
+}
+
+// ── Tabla Fraude ───────────────────────────────────────────────────────────
+export function FraudTable({ fraudes }) {
+  if (!fraudes?.length) return (
+    <div className="empty-state" style={{ paddingTop:32 }}>
+      <p style={{ color:'#2ECC71', fontWeight:600 }}>✓ Sin alertas de fraude detectadas</p>
+    </div>
+  )
+  return (
+    <div>
+      {fraudes.map(f => (
+        <div key={f.usuario} className="card" style={{ marginBottom:12 }}>
+          <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:10 }}>
+            <span style={{ fontSize:14, fontWeight:700, color:'#fff' }}>{f.usuario}</span>
+            <span style={{
+              background:'rgba(231,76,60,.18)', color:'#E74C3C',
+              borderRadius:8, padding:'2px 10px', fontSize:11, fontWeight:600,
+            }}>
+              {f.totalAlertas} alerta{f.totalAlertas !== 1 ? 's' : ''}
+            </span>
+          </div>
+          <div className="tbl-wrap">
+            <table>
+              <thead><tr>
+                <th>Cotización</th><th>Fecha</th><th>Hora</th>
+                <th>Cuenta</th><th>BOB</th><th>USDT</th><th>Alertas</th>
+              </tr></thead>
+              <tbody>
+                {f.sospechosas.map((t, i) => (
+                  <tr key={i}>
+                    <td style={{ color:'#EF9F27', fontWeight:600 }}>{t.cotizacion}</td>
+                    <td>{t.fecha}</td>
+                    <td style={{ color:'#7a8fa6' }}>{t.hora}</td>
+                    <td style={{ color:'#7a8fa6' }}>{t.cuenta}</td>
+                    <td style={{ color:'#EF9F27' }}>{Number(t.montoBOB).toFixed(2)}</td>
+                    <td>{Number(t.montoUSDT).toFixed(4)}</td>
+                    <td>
+                      {t.alertas.map(a => (
+                        <span key={a} style={{
+                          display:'inline-block', marginRight:4,
+                          background:'rgba(231,76,60,.18)', color:'#E74C3C',
+                          borderRadius:6, padding:'1px 7px', fontSize:10, fontWeight:600,
+                        }}>{a}</span>
+                      ))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// ── Tabla Blockchain ───────────────────────────────────────────────────────
+export function BlockchainTable({ chain, valid }) {
+  const blocks = (chain || []).filter(b => b.index > 0)  // omitir génesis en la tabla
+
+  return (
+    <div>
+      {/* Badge de validez */}
+      <div style={{ marginBottom:14 }}>
+        {valid === null ? null : valid ? (
+          <span style={{
+            display:'inline-flex', alignItems:'center', gap:6,
+            background:'rgba(46,204,113,.15)', color:'#2ECC71',
+            border:'1px solid rgba(46,204,113,.4)',
+            borderRadius:20, padding:'5px 14px', fontSize:13, fontWeight:700,
+          }}>
+            ✓ Cadena válida
+          </span>
+        ) : (
+          <span style={{
+            display:'inline-flex', alignItems:'center', gap:6,
+            background:'rgba(231,76,60,.15)', color:'#E74C3C',
+            border:'1px solid rgba(231,76,60,.4)',
+            borderRadius:20, padding:'5px 14px', fontSize:13, fontWeight:700,
+          }}>
+            ✗ Cadena alterada
+          </span>
+        )}
+      </div>
+
+      {!blocks.length ? (
+        <div className="empty-state" style={{ paddingTop:24 }}>
+          <p>No hay bloques registrados aún.</p>
+        </div>
+      ) : (
+        <div className="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>#</th>
+              <th>Timestamp</th>
+              <th>Usuario</th>
+              <th>Cuenta</th>
+              <th>Cashback USDT</th>
+              <th>Puntos</th>
+              <th>Hash</th>
+              <th>Hash anterior</th>
+            </tr></thead>
+            <tbody>
+              {blocks.map(b => (
+                <tr key={b.index}>
+                  <td style={{ color:'#7a8fa6' }}>{b.index}</td>
+                  <td style={{ color:'#7a8fa6', fontSize:11 }}>
+                    {new Date(b.timestamp).toLocaleString('es-BO')}
+                  </td>
+                  <td style={{ fontWeight:600, color:'#fff' }}>{b.data?.usuario ?? '—'}</td>
+                  <td style={{ color:'#7a8fa6' }}>{b.data?.cuenta ?? '—'}</td>
+                  <td style={{ color:'#2ECC71', fontWeight:600 }}>
+                    {Number(b.data?.cashbackUSDT ?? 0).toFixed(6)}
+                  </td>
+                  <td style={{ color:'#EF9F27' }}>{b.data?.puntos ?? '—'}</td>
+                  <td style={{ fontFamily:'monospace', fontSize:10, color:'#1D9E75' }}>
+                    {b.hash?.slice(0, 16)}…
+                  </td>
+                  <td style={{ fontFamily:'monospace', fontSize:10, color:'#7a8fa6' }}>
+                    {b.previousHash?.slice(0, 16)}…
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   )
 }

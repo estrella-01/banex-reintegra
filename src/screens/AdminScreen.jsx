@@ -1,9 +1,6 @@
 import { useState, useCallback } from 'react'
-import * as XLSX from 'xlsx'
 import { useApp } from '../context/AppContext.jsx'
-import {
-  parseRows, parseDepositos, parseTransfers, parseExtracto, groupByUser,
-} from '../utils/business.js'
+import { groupByUser } from '../utils/business.js'
 
 import AdminHeader   from './admin/AdminHeader.jsx'
 import AdminDropzone from './admin/AdminDropzone.jsx'
@@ -11,31 +8,21 @@ import AdminStats    from './admin/AdminStats.jsx'
 import AdminTabs     from './admin/AdminTabs.jsx'
 import AdminExport   from './admin/AdminExport.jsx'
 import {
-  UsersTable, TxTable, DepTable, TrfTable, ExtTable,
+  UsersTable, TxTable, DepTable, TrfTable, ExtTable, FraudTable, BlockchainTable,
 } from './admin/AdminTable.jsx'
 
-// ── Detecta hoja por nombre parcial ───────────────────────────────────────
-const ALIASES = {
-  pagoQR:    ['pago qr','pagos qr','pago_qr'],
-  cobroQR:   ['cobro qr','cobros qr','cobro_qr'],
-  depositos: ['depósitos','depositos','deposito','deposits'],
-  retiros:   ['retiros','retiro','withdrawals'],
-  transfers: ['transfers','transferencias','transfer'],
-  extracto:  ['extracto de pagos','extracto','extracto pagos'],
-}
-function findWS(wb, keys) {
-  for (const name of wb.SheetNames) {
-    const n = name.toLowerCase().trim()
-    if (keys.some(k => n.includes(k))) return wb.Sheets[name]
-  }
-  return null
-}
-const toJson = ws => ws ? XLSX.utils.sheet_to_json(ws, { defval:'' }) : []
-
 export default function AdminScreen() {
-  const { loadExcelData, cobroQR, depositos, retiros, transfers, extracto } = useApp()
+  const {
+    uploadExcel, fetchUsers, fetchFraud, fetchChain, commitChain,
+    loadExcelData, cobroQR, depositos, retiros, transfers, extracto,
+    sessionId,
+  } = useApp()
+
   const [users,   setUsers]   = useState([])
   const [allTxs,  setAllTxs]  = useState([])
+  const [frauds,  setFrauds]  = useState([])
+  const [chain,   setChain]   = useState([])
+  const [chainOk, setChainOk] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error,   setError]   = useState('')
   const [tab,     setTab]     = useState('users')
@@ -44,34 +31,48 @@ export default function AdminScreen() {
   const processFile = useCallback(async file => {
     setLoading(true); setError('')
     try {
-      const buf  = await file.arrayBuffer()
-      const wb   = XLSX.read(buf, { type:'array', cellDates:false })
+      // 1. Subir al servidor → obtener sessionId + txs limpias
+      const { sessionId: sid, txs, total } = await uploadExcel(file)
 
-      const pagoQR    = parseRows(toJson(findWS(wb, ALIASES.pagoQR) || wb.Sheets[wb.SheetNames[0]]))
-      const cqr       = parseRows(toJson(findWS(wb, ALIASES.cobroQR)))
-      const dep       = parseDepositos(toJson(findWS(wb, ALIASES.depositos)))
-      const ret       = parseDepositos(toJson(findWS(wb, ALIASES.retiros)))
-      const trf       = parseTransfers(toJson(findWS(wb, ALIASES.transfers)))
-      const ext       = parseExtracto(toJson(findWS(wb, ALIASES.extracto)))
+      // 2. Usuarios calculados por el servidor
+      const serverUsers = await fetchUsers(sid)
 
-      if (!pagoQR.length) {
-        setError(`Sin transacciones "Completed" en Pago QR. Hojas: ${wb.SheetNames.join(', ')}`)
-        setLoading(false); return
-      }
+      // 3. Alertas de fraude
+      const serverFrauds = await fetchFraud(sid)
 
-      const grp      = groupByUser(pagoQR)
-      const enriched = grp.flatMap(u => u.txs)
+      // 4. Registrar en blockchain y cargar cadena
+      await commitChain(sid)
+      const { chain: blocks, valid } = await fetchChain()
 
-      setUsers(grp); setAllTxs(enriched)
-      setCounts({ users:grp.length, pagoQR:pagoQR.length, cobroQR:cqr.length,
-        depositos:dep.length, retiros:ret.length, transfers:trf.length, extracto:ext.length })
-      loadExcelData({ pagoQR, cobroQR:cqr, depositos:dep, retiros:ret, transfers:trf, extracto:ext })
-    } catch(e) {
-      setError('Error al leer el archivo: ' + e.message)
-      console.error(e)
+      // 5. Adaptar usuarios del servidor al formato que espera el frontend
+      const adapted = serverUsers.map(u => ({
+        ...u,
+        nivel:              { name: u.nivel },
+        totalCashbackBOB:   u.cashbackBOB,
+        totalCashbackUSDT:  u.cashbackUSDT,
+        totalPuntos:        u.puntos,
+        txCount:            u.pagos,
+        tcPromedio:         u.tcPromedio,
+        txs: [],
+      }))
+
+      // 6. Mantener datos de otras hojas en contexto (para pantallas de usuario)
+      loadExcelData({ pagoQR: txs })
+
+      setUsers(adapted)
+      setAllTxs(txs)
+      setFrauds(serverFrauds)
+      setChain(blocks)
+      setChainOk(valid)
+      setCounts({
+        users: serverUsers.length, pagoQR: total,
+        fraude: serverFrauds.length, blockchain: blocks.length,
+      })
+    } catch (e) {
+      setError('Error: ' + e.message)
     }
     setLoading(false)
-  }, [loadExcelData])
+  }, [uploadExcel, fetchUsers, fetchFraud, commitChain, fetchChain, loadExcelData])
 
   const hasData = users.length > 0
 
@@ -86,7 +87,7 @@ export default function AdminScreen() {
           <div style={{
             background:'rgba(231,76,60,.12)', border:'1px solid #E74C3C',
             borderRadius:10, padding:'10px 14px', color:'#E74C3C',
-            marginBottom:16, fontSize:13, lineHeight:1.6,
+            marginBottom:16, fontSize:13,
           }}>{error}</div>
         )}
 
@@ -95,23 +96,25 @@ export default function AdminScreen() {
             <p style={{ fontSize:15, fontWeight:600, color:'#fff' }}>
               Carga el archivo Excel para comenzar
             </p>
-            <p>El sistema detecta todas las hojas y calcula niveles, cashback y puntos automáticamente.</p>
+            <p>El servidor procesa el archivo, calcula niveles, cashback, detecta fraude y registra en blockchain.</p>
           </div>
         )}
 
         {hasData && (
           <>
             <AdminStats  users={users} allTxs={allTxs} />
-            <AdminExport users={users} allTxs={allTxs} disabled={false} />
+            <AdminExport sessionId={sessionId} disabled={!sessionId} />
             <AdminTabs   active={tab} onChange={setTab} counts={counts} />
 
-            {tab === 'users'     && <UsersTable users={users} />}
-            {tab === 'pagoQR'    && <TxTable  txs={allTxs}   emptyName="Pago QR" />}
-            {tab === 'cobroQR'   && <TxTable  txs={cobroQR}  emptyName="Cobro QR" />}
-            {tab === 'depositos' && <DepTable rows={depositos} showFee={false} emptyName="Depósitos" />}
-            {tab === 'retiros'   && <DepTable rows={retiros}   showFee={true}  emptyName="Retiros" />}
-            {tab === 'transfers' && <TrfTable rows={transfers} emptyName="Transfers" />}
-            {tab === 'extracto'  && <ExtTable rows={extracto}  emptyName="Extracto de Pagos" />}
+            {tab === 'users'      && <UsersTable users={users} />}
+            {tab === 'pagoQR'     && <TxTable  txs={allTxs}   emptyName="Pago QR" />}
+            {tab === 'cobroQR'    && <TxTable  txs={cobroQR}  emptyName="Cobro QR" />}
+            {tab === 'depositos'  && <DepTable rows={depositos} showFee={false} emptyName="Depósitos" />}
+            {tab === 'retiros'    && <DepTable rows={retiros}   showFee={true}  emptyName="Retiros" />}
+            {tab === 'transfers'  && <TrfTable rows={transfers} emptyName="Transfers" />}
+            {tab === 'extracto'   && <ExtTable rows={extracto}  emptyName="Extracto de Pagos" />}
+            {tab === 'fraude'     && <FraudTable fraudes={frauds} />}
+            {tab === 'blockchain' && <BlockchainTable chain={chain} valid={chainOk} />}
           </>
         )}
       </div>

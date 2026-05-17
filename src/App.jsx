@@ -7,6 +7,7 @@ import RewardsScreen from './screens/RewardsScreen.jsx'
 import WalletScreen  from './screens/WalletScreen.jsx'
 import QRScreen      from './screens/QRScreen.jsx'
 import AdminScreen   from './screens/AdminScreen.jsx'
+import SmartAIScreen from './screens/SmartAIScreen.jsx'
 
 function Router() {
   const { activeTab } = useApp()
@@ -37,6 +38,7 @@ function Router() {
       {activeTab === 'qr'      && <QRScreen />}
       {activeTab === 'rewards' && <RewardsScreen />}
       {activeTab === 'wallet'  && <WalletScreen />}
+      {activeTab === 'smartai' && <SmartAIScreen />}
       <BottomNav />
     </div>
   )

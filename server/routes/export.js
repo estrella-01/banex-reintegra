@@ -1,57 +1,50 @@
-const router = require('express').Router()
-const XLSX   = require('xlsx')
-const { getSession } = require('../lib/store')
+const router     = require('express').Router()
+const XLSX       = require('xlsx')
+const { getSession }     = require('../lib/store')
+const blockchain         = require('../blockchain')
+const { buildUsers }     = require('./users')
+const { detectarFraude } = require('./fraud')
 
-function getOrFail(sessionId, res) {
-  const s = getSession(sessionId)
-  if (!s) { res.status(404).json({ error: 'Sesión no encontrada' }); return null }
-  return s
-}
+const fail     = (res, msg) => res.status(404).json({ error: msg })
+const sendXlsx = (res, wb, name) => { res.setHeader('Content-Disposition', `attachment; filename="${name}"`); res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); res.send(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' })) }
+const toSheet  = (wb, rows, sheet) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), sheet)
+const chainHash = u => { const b = [...blockchain.chain].reverse().find(x => x.data?.usuario === u); return b ? b.hash.slice(0,16) : '—' }
 
-// GET /api/export/reintegros?sessionId=xxx  → .xlsx con tabla de usuarios
+// GET /api/export/reintegros?sessionId=xxx
 router.get('/reintegros', (req, res) => {
-  const s = getOrFail(req.query.sessionId, res); if (!s) return
-  const rows = s.users.map(u => ({
-    'Usuario': u.usuario, 'Cuenta': u.cuenta, 'Nivel': u.nivel.name,
-    'Total BOB': +u.totalBOB.toFixed(2), 'Total USDT': +u.totalUSDT.toFixed(4),
-    'TC Promedio': +u.tcPromedio.toFixed(4),
-    'Cashback BOB': +u.cashbackBOB.toFixed(2), 'Cashback USDT': +u.cashbackUSDT.toFixed(4),
-    'Puntos': Math.round(u.puntos), 'Cantidad Pagos': u.txCount,
+  const s = getSession(req.query.sessionId); if (!s) return fail(res, 'Sesión no encontrada')
+  const rows = buildUsers(s.pagoQR).map(u => ({
+    'Usuario': u.usuario, 'Cuenta': u.cuenta, 'Total BOB': u.totalBOB,
+    'Total USDT': u.totalUSDT, 'Nivel': u.nivel,
+    'Cashback BOB': u.cashbackBOB, 'Cashback USDT': u.cashbackUSDT,
+    'Puntos': u.puntos, 'Hash Blockchain': chainHash(u.usuario),
   }))
-  const wb = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Reintegros')
-  const buf = XLSX.write(wb, { type:'buffer', bookType:'xlsx' })
-  res.setHeader('Content-Disposition', 'attachment; filename="banex_reintegros.xlsx"')
-  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-  res.send(buf)
+  const wb = XLSX.utils.book_new(); toSheet(wb, rows, 'Reintegros')
+  sendXlsx(res, wb, 'banex_reintegros.xlsx')
 })
 
-// GET /api/export/transferencias?sessionId=xxx  → .csv
+// GET /api/export/transferencias?sessionId=xxx  → CSV para BanexTransfer
 router.get('/transferencias', (req, res) => {
-  const s = getOrFail(req.query.sessionId, res); if (!s) return
-  const lines = ['Usuario,Cuenta,Cashback USDT',
-    ...s.users.map(u => `${u.usuario},${u.cuenta},${u.cashbackUSDT.toFixed(4)}`)]
+  const s = getSession(req.query.sessionId); if (!s) return fail(res, 'Sesión no encontrada')
+  const csv = ['Usuario,Cuenta,Cashback USDT',
+    ...buildUsers(s.pagoQR).map(u => `${u.usuario},${u.cuenta},${u.cashbackUSDT}`)].join('\n')
   res.setHeader('Content-Disposition', 'attachment; filename="banex_transferencias.csv"')
   res.setHeader('Content-Type', 'text/csv; charset=utf-8')
-  res.send(lines.join('\n'))
+  res.send(csv)
 })
 
-// GET /api/export/historial?sessionId=xxx  → .xlsx con todas las transacciones
-router.get('/historial', (req, res) => {
-  const s = getOrFail(req.query.sessionId, res); if (!s) return
-  const rows = s.pagoQR.map(t => ({
-    'Cotización': t.cotizacion, 'Fecha': t.fecha, 'Hora': t.hora,
-    'Usuario': t.usuario, 'Cuenta': t.cuenta,
-    'Monto BOB': +t.montoBOB.toFixed(2), 'Monto USDT': +t.montoUSDT.toFixed(4),
-    'TC': +t.precio.toFixed(4), 'Comisión': +t.comision.toFixed(2), 'Estado': t.estado,
-    'Cashback USDT': +(t.cashbackUSDT||0).toFixed(4), 'Puntos': Math.round(t.puntos||0),
-  }))
+// GET /api/export/fraude?sessionId=xxx
+router.get('/fraude', (req, res) => {
+  const s = getSession(req.query.sessionId); if (!s) return fail(res, 'Sesión no encontrada')
+  const rows = detectarFraude(s.pagoQR).flatMap(u =>
+    u.sospechosas.map(t => ({
+      'Usuario': u.usuario, 'Cuenta': t.cuenta, 'Fecha': t.fecha, 'Hora': t.hora,
+      'Monto BOB': t.montoBOB, 'Monto USDT': t.montoUSDT, 'Alertas': t.alertas.join(', '),
+    }))
+  )
   const wb = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Historial')
-  const buf = XLSX.write(wb, { type:'buffer', bookType:'xlsx' })
-  res.setHeader('Content-Disposition', 'attachment; filename="banex_historial.xlsx"')
-  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-  res.send(buf)
+  toSheet(wb, rows.length ? rows : [{ Info: 'Sin alertas de fraude' }], 'Fraude')
+  sendXlsx(res, wb, 'banex_fraude.xlsx')
 })
 
 module.exports = router

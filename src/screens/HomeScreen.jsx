@@ -4,48 +4,85 @@ import AppHeader from '../components/AppHeader.jsx'
 import { IC } from '../components/Icons.jsx'
 import { LEVELS, levelProgress, fmtBOB, dateLabel } from '../utils/business.js'
 
+// ── Partner SVG avatars ────────────────────────────────────────────────────
 const PARTNERS = [
-  { name:'Hipermaxi', emoji:'🛒' },
-  { name:'BoA',       emoji:'✈️' },
-  { name:'Tajibos',   emoji:'🏨' },
-  { name:'Cosett',    emoji:'💼' },
+  { name:'Hipermaxi', bg:'#0D2B1A', fg:'#22C55E', letter:'H' },
+  { name:'BoA',       bg:'#0D1B2B', fg:'#3B82F6', letter:'B' },
+  { name:'Tajibos',   bg:'#1E0D2B', fg:'#A855F7', letter:'T' },
+  { name:'Cosett',    bg:'#2B0D0D', fg:'#EF4444', letter:'C' },
 ]
 
-export default function HomeScreen() {
-  const { userData, userTxs, setActiveTab } = useApp()
-  const [progW, setProgW] = useState(0)
+function PartnerAvatar({ partner }) {
+  return (
+    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:7,
+      cursor:'pointer', flexShrink:0 }}>
+      <div style={{
+        width:52, height:52, borderRadius:26,
+        background: partner.bg,
+        border: '1px solid rgba(255,255,255,0.08)',
+        display:'flex', alignItems:'center', justifyContent:'center',
+      }}>
+        <svg width="26" height="26" viewBox="0 0 26 26">
+          <circle cx="13" cy="13" r="13" fill={partner.bg}/>
+          <text x="13" y="18" textAnchor="middle" fontSize="13" fontWeight="700"
+            fill={partner.fg} fontFamily="Inter, sans-serif">{partner.letter}</text>
+        </svg>
+      </div>
+      <span style={{ fontSize:11, color:'#6B7280', whiteSpace:'nowrap' }}>{partner.name}</span>
+    </div>
+  )
+}
 
+export default function HomeScreen() {
+  const { userData, userTxs, setActiveTab, sessionId, fetchUsers } = useApp()
+  const [progW,       setProgW]       = useState(0)
+  const [apiCashback, setApiCashback] = useState(null)   // real cashback from server
+
+  // Animate progress bar
   useEffect(() => {
     const t = setTimeout(() => setProgW(levelProgress(userData?.totalBOB || 0)), 300)
     return () => clearTimeout(t)
   }, [userData])
 
+  // Fetch real cashback from server when sessionId is available
+  useEffect(() => {
+    if (!sessionId || !userData) return
+    fetchUsers(sessionId)
+      .then(users => {
+        const me = users.find(u => u.usuario === userData.usuario)
+        if (me) setApiCashback(me.cashbackUSDT ?? me.totalCashbackUSDT ?? null)
+      })
+      .catch(() => {})
+  }, [sessionId, userData?.usuario])
+
   if (!userData) return (
     <div className="screen"><AppHeader showUser />
-      <div className="empty-state" style={{marginTop:80}}>
-        {IC.upload('#F5A623',48)}
+      <div className="empty-state" style={{ marginTop:80 }}>
+        {IC.upload('#F5A623', 48)}
         <p>Carga un archivo Excel en el panel Admin para ver tus datos</p>
       </div>
     </div>
   )
 
-  const lvl     = userData.nivel
-  const nextLvl = LEVELS.find(l => l.id === lvl.id + 1)
+  const lvl      = userData.nivel
+  const nextLvl  = LEVELS.find(l => l.id === lvl.id + 1)
   const faltaBOB = nextLvl ? Math.max(0, nextLvl.min - userData.totalBOB) : 0
 
-  const recent = [...userTxs].sort((a,b) => {
-    const da = a.fecha+a.hora, db = b.fecha+b.hora
-    return db.localeCompare(da)
-  }).slice(0,5)
+  const recent = [...userTxs].sort((a,b) =>
+    (b.fecha+b.hora).localeCompare(a.fecha+a.hora)
+  ).slice(0, 5)
 
   const now = new Date()
-  // Cashback del mes actual: comparar DD/MM/YYYY → slice(3,10) da "MM/YYYY"
   const mesActual = `${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`
-  const cashbackMes = userTxs
-    .filter(t => t.fecha && t.fecha.slice(3,10) === mesActual)
-    .reduce((s,t) => s + (t.cashbackUSDT||0), 0)
 
-  // Puntos de los últimos 7 días
+  // Cashback: prefer server value, fall back to local calculation
+  const cashbackMes = apiCashback !== null
+    ? apiCashback
+    : userTxs
+        .filter(t => t.fecha?.slice(3,10) === mesActual)
+        .reduce((s,t) => s + (t.cashbackUSDT||0), 0)
+
+  // Weekly points from real transaction dates
   const weekAgo = new Date(now); weekAgo.setDate(weekAgo.getDate() - 7); weekAgo.setHours(0,0,0,0)
   const ptsSemana = userTxs.filter(t => {
     if (!t.fecha) return false
@@ -53,194 +90,199 @@ export default function HomeScreen() {
     return new Date(+y, +m-1, +d) >= weekAgo
   }).reduce((s,t) => s + (t.puntos||0), 0)
 
+  const totalPuntos = userData.totalPuntos ?? userData.puntos ?? 0
+
   return (
     <div className="screen">
       <AppHeader showUser />
-      <div style={{paddingTop:12}}>
+      <div style={{ paddingTop:12 }}>
 
-        {/* ── BANNER NIVEL ── */}
-        <div style={{
-          background:'#F5A623', margin:'0 0 20px',
-          borderRadius:8, padding:'14px 16px 12px',
-        }}>
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:10}}>
-            <div>
-              <div style={{fontSize:10,fontWeight:700,color:'rgba(0,0,0,.55)',letterSpacing:1,marginBottom:3}}>
-                NIVEL ACTUAL
-              </div>
-              <div style={{fontSize:20,fontWeight:800,color:'#0D0D1A',lineHeight:1}}>
-                {lvl.name.toUpperCase()}
-              </div>
-              <div style={{fontSize:11,color:'rgba(0,0,0,.6)',marginTop:3}}>
-                Cashback {(lvl.cashback*100).toFixed(1)}% · {fmtBOB(userData.totalBOB)} gastados
-              </div>
-            </div>
+        {/* ── LEVEL CARD ── */}
+        <div style={{ margin:'0 16px 20px' }}>
+          <div style={{
+            background:'linear-gradient(135deg, #F5A623 0%, #E8860A 100%)',
+            borderRadius:20, padding:'18px 18px 16px',
+            position:'relative', overflow:'hidden',
+          }}>
+            {/* dot pattern overlay */}
             <div style={{
-              background:'rgba(0,0,0,.22)', borderRadius:20,
-              padding:'4px 10px', fontSize:13, fontWeight:700, color:'#0D0D1A',
-            }}>
-              {progW}%
-            </div>
-          </div>
-          {/* barra progreso */}
-          <div style={{background:'rgba(255,255,255,.35)',borderRadius:99,height:4,overflow:'hidden'}}>
-            <div style={{
-              height:'100%', borderRadius:99, background:'#fff',
-              width:`${progW}%`, transition:'width 1.1s cubic-bezier(.4,0,.2,1)',
+              position:'absolute', inset:0, pointerEvents:'none',
+              backgroundImage:'radial-gradient(circle, rgba(255,255,255,.06) 1px, transparent 1px)',
+              backgroundSize:'16px 16px',
             }}/>
-          </div>
-          {nextLvl && (
-            <div style={{fontSize:11,color:'rgba(0,0,0,.6)',marginTop:6}}>
-              Faltan {fmtBOB(faltaBOB)} para {nextLvl.name}
+            <div style={{ position:'relative', zIndex:1 }}>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:12 }}>
+                <div>
+                  <div style={{ fontSize:10, fontWeight:600, color:'rgba(0,0,0,.5)', letterSpacing:1.2, marginBottom:4 }}>
+                    NIVEL ACTUAL
+                  </div>
+                  <div style={{ fontSize:22, fontWeight:800, color:'#0A0A0F', lineHeight:1, letterSpacing:'-0.5px' }}>
+                    {lvl.id === 3 ? '👑 ' : lvl.id === 2 ? '🥈 ' : '🥉 '}{lvl.name.toUpperCase()}
+                  </div>
+                  <div style={{ fontSize:11, color:'rgba(0,0,0,.55)', marginTop:4 }}>
+                    Cashback {(lvl.cashback*100).toFixed(1)}% · {fmtBOB(userData.totalBOB)} gastados
+                  </div>
+                </div>
+                {/* 100% pill */}
+                <div style={{
+                  background:'rgba(255,255,255,.9)', borderRadius:20,
+                  padding:'4px 10px', fontSize:12, fontWeight:700, color:'#E8860A',
+                  letterSpacing:'-0.2px',
+                }}>
+                  {progW}%
+                </div>
+              </div>
+              {/* progress bar */}
+              <div style={{ background:'rgba(0,0,0,.15)', borderRadius:99, height:5, overflow:'hidden' }}>
+                <div style={{
+                  height:'100%', borderRadius:99, background:'rgba(255,255,255,.85)',
+                  width:`${progW}%`, transition:'width 1.1s cubic-bezier(.4,0,.2,1)',
+                }}/>
+              </div>
+              {nextLvl && (
+                <div style={{ fontSize:11, color:'rgba(0,0,0,.5)', marginTop:6 }}>
+                  Faltan {fmtBOB(faltaBOB)} para {nextLvl.name}
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
 
-        <div style={{padding:'0 16px'}}>
+        <div style={{ padding:'0 16px' }}>
 
-          {/* ── MÉTRICAS ── */}
-          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:0,marginBottom:24}}>
+          {/* ── METRICS ── */}
+          <div style={{
+            display:'grid', gridTemplateColumns:'1fr 1fr', gap:0,
+            marginBottom:24, background:'var(--bg-card)',
+            borderRadius:16, border:'1px solid var(--border)', padding:'16px',
+          }}>
             <div>
-              <div style={{fontSize:11,color:'#8888AA',marginBottom:4,fontWeight:500}}>CASHBACK MES</div>
-              <div style={{display:'flex',alignItems:'baseline',gap:4}}>
-                <span style={{fontSize:26,fontWeight:800,color:'#00C896',lineHeight:1}}>
+              <div style={{ fontSize:10, color:'#6B7280', marginBottom:5, fontWeight:600, letterSpacing:.8 }}>
+                CASHBACK MES
+              </div>
+              <div style={{ display:'flex', alignItems:'baseline', gap:4 }}>
+                <span style={{ fontSize:24, fontWeight:800, color:'#00C896', lineHeight:1, letterSpacing:'-1px' }}>
                   {cashbackMes.toFixed(4)}
                 </span>
-                <span style={{fontSize:12,fontWeight:600,color:'#00C896'}}>USDT</span>
+                <span style={{ fontSize:11, fontWeight:600, color:'#00C896' }}>USDT</span>
               </div>
-              <div style={{fontSize:11,color:'#8888AA',marginTop:3}}>
-                ≈ Bs. {(cashbackMes*13.21).toFixed(2)}
+              <div style={{ fontSize:11, color:'#6B7280', marginTop:3 }}>
+                ≈ Bs. {(cashbackMes * 13.21).toFixed(2)}
               </div>
             </div>
-            <div style={{borderLeft:'1px solid #1E1E32',paddingLeft:16}}>
-              <div style={{fontSize:11,color:'#8888AA',marginBottom:4,fontWeight:500}}>BANEXPOINTS</div>
-              <div style={{display:'flex',alignItems:'baseline',gap:4}}>
-                <span style={{fontSize:26,fontWeight:800,color:'#F5A623',lineHeight:1}}>
-                  {Math.round(userData.totalPuntos).toLocaleString()}
-                </span>
-                {IC.star('#F5A623',14)}
+            <div style={{ borderLeft:'1px solid var(--border)', paddingLeft:16 }}>
+              <div style={{ fontSize:10, color:'#6B7280', marginBottom:5, fontWeight:600, letterSpacing:.8 }}>
+                BANEXPOINTS
               </div>
-              <div style={{fontSize:11,color:'#8888AA',marginTop:3}}>
-                +{Math.round(ptsSemana)} esta semana
+              <div style={{ display:'flex', alignItems:'baseline', gap:4 }}>
+                <span style={{ fontSize:24, fontWeight:800, color:'#F5A623', lineHeight:1, letterSpacing:'-1px' }}>
+                  {Math.round(totalPuntos).toLocaleString()}
+                </span>
+                {IC.star('#F5A623', 13)}
+              </div>
+              <div style={{ fontSize:11, color:'#6B7280', marginTop:3 }}>
+                +{Math.round(ptsSemana).toLocaleString()} esta semana
               </div>
             </div>
           </div>
 
-          {/* ── ACCESOS RÁPIDOS ── */}
-          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',marginBottom:28}}>
+          {/* ── QUICK ACTIONS ── */}
+          <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', marginBottom:28 }}>
             {[
-              {label:'Pagar QR',    icon:IC.qrIcon, tab:'qr'},
-              {label:'Mi USDT',     icon:IC.usdt,   tab:'wallet'},
-              {label:'Recompensas', icon:IC.gift,   tab:'rewards'},
+              { label:'Pagar QR',    icon:IC.qrIcon, tab:'qr'      },
+              { label:'Mi USDT',     icon:IC.usdt,   tab:'wallet'  },
+              { label:'Recompensas', icon:IC.gift,   tab:'rewards' },
             ].map(q => (
               <div key={q.label}
-                style={{display:'flex',flexDirection:'column',alignItems:'center',gap:8,cursor:'pointer'}}
-                onClick={()=>setActiveTab(q.tab)}>
+                style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:8, cursor:'pointer' }}
+                onClick={() => setActiveTab(q.tab)}>
                 <div style={{
-                  width:48,height:48,borderRadius:24,
-                  background:'rgba(245,166,35,.15)',
-                  display:'flex',alignItems:'center',justifyContent:'center',
+                  width:48, height:48, borderRadius:14,
+                  background:'rgba(245,166,35,.10)',
+                  display:'flex', alignItems:'center', justifyContent:'center',
                 }}>
-                  {q.icon('#F5A623',22)}
+                  {q.icon('#F5A623', 22)}
                 </div>
-                <span style={{fontSize:12,color:'#fff',fontWeight:500,textAlign:'center'}}>
+                <span style={{ fontSize:12, color:'#fff', fontWeight:500, textAlign:'center' }}>
                   {q.label}
                 </span>
               </div>
             ))}
           </div>
 
-          {/* ── SOCIOS ── */}
-          <div style={{marginBottom:28}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
-              <span style={{fontSize:14,fontWeight:700,color:'#fff'}}>Canjea tus puntos</span>
-              <span style={{fontSize:12,color:'#F5A623',cursor:'pointer'}}
-                onClick={()=>setActiveTab('rewards')}>Ver todo</span>
+          {/* ── PARTNERS ── */}
+          <div style={{ marginBottom:28 }}>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
+              <span style={{ fontSize:14, fontWeight:700, color:'#fff', letterSpacing:'-.2px' }}>Canjea tus puntos</span>
+              <span style={{ fontSize:12, color:'#F5A623', cursor:'pointer', fontWeight:500 }}
+                onClick={() => setActiveTab('rewards')}>Ver todo</span>
             </div>
             <div style={{
               display:'flex', gap:20, overflowX:'auto', paddingBottom:4,
               scrollbarWidth:'none', msOverflowStyle:'none',
             }}>
               {PARTNERS.map(p => (
-                <div key={p.name}
-                  style={{display:'flex',flexDirection:'column',alignItems:'center',gap:6,
-                    cursor:'pointer',flexShrink:0}}
-                  onClick={()=>setActiveTab('rewards')}>
-                  <div style={{
-                    width:52,height:52,borderRadius:26,
-                    background:'#161625',
-                    display:'flex',alignItems:'center',justifyContent:'center',
-                    fontSize:22,
-                  }}>
-                    {p.emoji}
-                  </div>
-                  <span style={{fontSize:11,color:'#8888AA',whiteSpace:'nowrap'}}>{p.name}</span>
+                <div key={p.name} onClick={() => setActiveTab('rewards')}>
+                  <PartnerAvatar partner={p} />
                 </div>
               ))}
             </div>
           </div>
 
-          {/* ── MOVIMIENTOS RECIENTES ── */}
-          <div style={{marginBottom:16}}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
-              <span style={{fontSize:14,fontWeight:700,color:'#fff'}}>Movimientos recientes</span>
-              <span style={{fontSize:12,color:'#F5A623',cursor:'pointer'}}
-                onClick={()=>setActiveTab('history')}>Ver todo</span>
+          {/* ── RECENT MOVEMENTS ── */}
+          <div style={{ marginBottom:16 }}>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:14 }}>
+              <span style={{ fontSize:14, fontWeight:700, color:'#fff', letterSpacing:'-.2px' }}>Movimientos recientes</span>
+              <span style={{ fontSize:12, color:'#F5A623', cursor:'pointer', fontWeight:500 }}
+                onClick={() => setActiveTab('history')}>Ver todo</span>
             </div>
+
             {recent.length === 0 ? (
               <div className="empty-state"><p>Sin movimientos aún</p></div>
             ) : (
               <div>
-                {recent.map((tx,i) => {
-                  const label = dateLabel(tx.fecha)
-                  // fix 4: fecha + hora en la misma línea, bien visible
+                {recent.map((tx, i) => {
+                  const label   = dateLabel(tx.fecha)
                   const timeStr = tx.hora ? `${label} · ${tx.hora}` : label
-                  // fix 6: USDT calculado con el precio real de la fila
-                  const tc = tx.precio > 0 ? tx.precio : 13.21
-                  const usdtCalc = tx.montoUSDT > 0 ? tx.montoUSDT : tx.montoBOB / tc
+                  const tc      = tx.precio > 0 ? tx.precio : 13.21
+                  const usdtVal = tx.montoUSDT > 0 ? tx.montoUSDT : tx.montoBOB / tc
                   return (
                     <div key={tx.cotizacion||i} style={{
                       display:'flex', alignItems:'center', gap:12,
-                      padding:'12px 0',
-                      borderBottom: i < recent.length-1 ? '1px solid #1E1E32' : 'none',
+                      padding:'13px 0',
+                      borderBottom: i < recent.length-1 ? '1px solid rgba(255,255,255,.06)' : 'none',
                     }}>
-                      {/* ícono */}
+                      {/* QR icon circle */}
                       <div style={{
                         width:40, height:40, borderRadius:12,
-                        background:'rgba(29,158,117,.12)', flexShrink:0,
+                        background:'#1E1E2E', flexShrink:0,
                         display:'flex', alignItems:'center', justifyContent:'center',
                       }}>
-                        {IC.qrIcon('#1D9E75', 18)}
+                        {IC.qrIcon('#F5A623', 18)}
                       </div>
 
-                      {/* info — fix 3: cotización sin prefijo, fix 4: hora visible */}
+                      {/* center: COT number + date */}
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{
                           fontSize:14, fontWeight:600, color:'#fff',
                           whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis',
+                          letterSpacing:'-.1px',
                         }}>
-                          {/* fix 3: mostrar solo el número/código tal como viene del Excel */}
                           COT-{tx.cotizacion}
                         </div>
-                        <div style={{ fontSize:12, color:'#7a8fa6', marginTop:2 }}>
+                        <div style={{ fontSize:12, color:'#6B7280', marginTop:2 }}>
                           {timeStr}
                         </div>
                       </div>
 
-                      {/* montos — fix 5: cashback y puntos en dos líneas, fix 6: USDT debajo de BOB */}
+                      {/* right: BOB + USDT cashback + points */}
                       <div style={{ textAlign:'right', flexShrink:0 }}>
-                        <div style={{ fontSize:14, fontWeight:700, color:'#fff' }}>
+                        <div style={{ fontSize:14, fontWeight:700, color:'#fff', letterSpacing:'-.2px' }}>
                           {fmtBOB(tx.montoBOB)}
                         </div>
-                        {/* fix 6: USDT en gris pequeño — no compite con cashback */}
-                        <div style={{ fontSize:10, color:'#7a8fa6', marginTop:1, opacity:.75 }}>
-                          ≈ {usdtCalc.toFixed(2)} USDT
-                        </div>
-                        {/* fix 5: cashback en verde */}
-                        <div style={{ fontSize:12, color:'#00C896', fontWeight:600, marginTop:3 }}>
+                        <div style={{ fontSize:11, color:'#00C896', fontWeight:600, marginTop:2 }}>
                           +{(tx.cashbackUSDT||0).toFixed(4)} USDT
                         </div>
-                        {/* fix 5: puntos en naranja */}
                         <div style={{ fontSize:11, color:'#F5A623', fontWeight:600 }}>
                           +{Math.round(tx.puntos||0).toLocaleString()} pts
                         </div>

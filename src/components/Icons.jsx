@@ -17,4 +17,5 @@ export const IC = {
   withdraw: (c='#fff',s=18) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12l7 7 7-7" stroke={c} strokeWidth="2" strokeLinecap="round"/></svg>,
   sort: (c='#7a8fa6',s=14) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4" stroke={c} strokeWidth="2" strokeLinecap="round"/></svg>,
   logo: (s=28) => <svg width={s} height={s} viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#F5A623"/><text x="16" y="22" textAnchor="middle" fontSize="16" fontWeight="bold" fill="#0D0D1A" fontFamily="Arial">B</text></svg>,
+  chart: (c='#7a8fa6',s=22) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M7 16l4-4 4 4 4-6" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>,
 }
