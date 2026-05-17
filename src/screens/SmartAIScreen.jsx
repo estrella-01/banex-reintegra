@@ -1,23 +1,23 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import AppHeader from '../components/AppHeader.jsx'
 import { useApp } from '../context/AppContext.jsx'
 
 const STORAGE_KEY = 'banex_ai_perfil'
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Profile selection modal Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+//  Profile selection modal 
 function ProfileModal({ onSelect }) {
   const cards = [
     {
       id: 'principiante',
-      emoji: 'Ã°Å¸Å’Â±',
+      emoji: '',
       title: 'Principiante',
       desc: 'Explicaciones simples, consejos paso a paso y lenguaje claro sin tecnicismos.',
     },
     {
       id: 'experto',
-      emoji: 'Ã¢Å¡Â¡',
+      emoji: '',
       title: 'Experto',
-      desc: 'AnÃƒÂ¡lisis detallado, mÃƒÂ©tricas avanzadas y terminologÃƒÂ­a financiera completa.',
+      desc: 'Anlisis detallado, mtricas avanzadas y terminologa financiera completa.',
     },
   ]
 
@@ -43,12 +43,12 @@ function ProfileModal({ onSelect }) {
         }}/>
 
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <div style={{ fontSize: 22, marginBottom: 8 }}>Ã°Å¸Â¤â€“</div>
+          <div style={{ fontSize: 22, marginBottom: 8 }}></div>
           <div style={{ fontSize: 18, fontWeight: 800, color: '#fff', letterSpacing: '-.3px' }}>
-            Ã‚Â¿CuÃƒÂ¡l es tu perfil?
+            Cul es tu perfil?
           </div>
           <div style={{ fontSize: 13, color: '#6B7280', marginTop: 6, lineHeight: 1.5 }}>
-            Personalizamos el anÃƒÂ¡lisis segÃƒÂºn tu nivel de experiencia.
+            Personalizamos el anlisis segn tu nivel de experiencia.
           </div>
         </div>
 
@@ -95,14 +95,14 @@ function ProfileModal({ onSelect }) {
   )
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Modo Principiante Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+//  Modo Principiante 
 const PRICE_DATA = [
   { day:'Lun', price:13.05 },
   { day:'Mar', price:13.18 },
-  { day:'MiÃƒÂ©', price:12.97 },
+  { day:'Mi', price:12.97 },
   { day:'Jue', price:13.31 },
   { day:'Vie', price:13.44 },
-  { day:'SÃƒÂ¡b', price:13.28 },
+  { day:'Sb', price:13.28 },
   { day:'Hoy', price:13.21 },
 ]
 
@@ -178,10 +178,10 @@ function ModoPrincipiante() {
               background: 'rgba(34,197,94,.15)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               fontSize: 22,
-            }}>Ã°Å¸Å¸Â¢</div>
+            }}></div>
             <div>
               <div style={{ fontSize: 11, color: 'rgba(34,197,94,.7)', fontWeight: 600,
-                letterSpacing: 1, marginBottom: 2 }}>SEÃƒâ€˜AL DE MERCADO</div>
+                letterSpacing: 1, marginBottom: 2 }}>SEAL DE MERCADO</div>
               <div style={{ fontSize: 22, fontWeight: 900, color: '#22C55E',
                 letterSpacing: '-.5px', lineHeight: 1 }}>Comprar ahora</div>
             </div>
@@ -193,7 +193,7 @@ function ModoPrincipiante() {
             {[
               { lbl: 'Confianza',          val: '84%',         color: '#22C55E' },
               { lbl: 'Riesgo',             val: 'Bajo',        color: '#F5A623' },
-              { lbl: 'Ganancia estimada',  val: 'Bs. 90Ã¢â‚¬â€œ140',  color: '#fff'    },
+              { lbl: 'Ganancia estimada',  val: 'Bs. 90140',  color: '#fff'    },
             ].map(item => (
               <div key={item.lbl} style={{
                 background: 'rgba(0,0,0,.25)', borderRadius: 12, padding: '10px 8px',
@@ -232,8 +232,8 @@ function ModoPrincipiante() {
         <div style={{ display: 'flex', justifyContent: 'space-between',
           marginTop: 8, paddingTop: 8,
           borderTop: '1px solid rgba(255,255,255,.04)' }}>
-          <span style={{ fontSize: 10, color: '#6B7280' }}>MÃƒÂ­n 7d: Bs. 12.97</span>
-          <span style={{ fontSize: 10, color: '#6B7280' }}>MÃƒÂ¡x 7d: Bs. 13.44</span>
+          <span style={{ fontSize: 10, color: '#6B7280' }}>Mn 7d: Bs. 12.97</span>
+          <span style={{ fontSize: 10, color: '#6B7280' }}>Mx 7d: Bs. 13.44</span>
         </div>
       </div>
 
@@ -271,7 +271,7 @@ function ModoPrincipiante() {
         </div>
       </div>
 
-      {/* EvoluciÃƒÂ³n Ã¢â‚¬â€ Principiante */}
+      {/* Evolucin  Principiante */}
       <div style={{
         background: '#13131A', borderRadius: 16, padding: '18px',
         border: '1px solid rgba(255,255,255,.06)',
@@ -282,10 +282,10 @@ function ModoPrincipiante() {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
           {[
-            { icon:'Ã¢Å“â€¦', label:'Decisiones tomadas',    detail:'16/20 buenas',      locked:false },
-            { icon:'Ã¢Å“â€¦', label:'Conceptos aprendidos',  detail:'8/10',              locked:false },
-            { icon:'Ã°Å¸â€â€™', label:'Simulador completado',  detail:'2/5 prÃƒÂ¡cticas',     locked:true  },
-            { icon:'Ã°Å¸â€â€™', label:'GestiÃƒÂ³n de riesgo',     detail:'En progreso',       locked:true  },
+            { icon:'', label:'Decisiones tomadas',    detail:'16/20 buenas',      locked:false },
+            { icon:'', label:'Conceptos aprendidos',  detail:'8/10',              locked:false },
+            { icon:'', label:'Simulador completado',  detail:'2/5 prcticas',     locked:true  },
+            { icon:'', label:'Gestin de riesgo',     detail:'En progreso',       locked:true  },
           ].map((item, i, arr) => (
             <div key={item.label} style={{
               display: 'flex', alignItems: 'center', gap: 12,
@@ -309,7 +309,7 @@ function ModoPrincipiante() {
           background: 'rgba(245,166,35,.08)', border: '1px solid rgba(245,166,35,.15)',
           fontSize: 12, fontWeight: 600, color: '#F5A623', lineHeight: 1.5,
         }}>
-          Ã‚Â¡Te faltan 160 XP para desbloquear Modo Experto!
+          Te faltan 160 XP para desbloquear Modo Experto!
         </div>
         <button style={{
           width: '100%', marginTop: 12, padding: '12px', borderRadius: 12,
@@ -317,7 +317,7 @@ function ModoPrincipiante() {
           color: '#F5A623', fontSize: 13, fontWeight: 700, cursor: 'pointer',
           fontFamily: 'Inter, sans-serif', letterSpacing: '-.1px',
         }}>
-          Ã°Å¸Å½Â® Practicar con simulador
+           Practicar con simulador
         </button>
       </div>
 
@@ -326,15 +326,15 @@ function ModoPrincipiante() {
         <div style={{ fontSize:14, fontWeight:700, color:"#fff", marginBottom:12 }}>Tu progreso hacia Experto</div>
         {[{i:"ok",l:"Decisiones tomadas",d:"16/20 buenas"},{i:"ok",l:"Conceptos aprendidos",d:"8/10"},{i:"lock",l:"Simulador completado",d:"2/5 practicas"},{i:"lock",l:"Gestion de riesgo",d:"En progreso"}].map((x,idx)=>(
           <div key={idx} style={{ display:"flex", alignItems:"center", gap:10, padding:"9px 0", borderBottom:idx<3?"1px solid rgba(255,255,255,.04)":"none" }}>
-            <span style={{ fontSize:15 }}>{x.i==="ok"?"âœ…":"ðŸ”’"}</span>
+            <span style={{ fontSize:15 }}>{x.i==="ok"?"":""}</span>
             <span style={{ flex:1, fontSize:13, color:x.i==="lock"?"#4B5563":"#fff" }}>{x.l}</span>
             <span style={{ fontSize:12, fontWeight:600, color:x.i==="lock"?"#4B5563":"#22C55E" }}>{x.d}</span>
           </div>
         ))}
         <div style={{ marginTop:12, padding:"9px 12px", borderRadius:10, background:"rgba(245,166,35,.08)", fontSize:12, fontWeight:600, color:"#F5A623" }}>
-          Â¡Te faltan 160 XP para desbloquear Modo Experto!</div>
+          Te faltan 160 XP para desbloquear Modo Experto!</div>
         <button style={{ width:"100%", marginTop:10, padding:"11px", borderRadius:12, border:"1px solid rgba(245,166,35,.5)", background:"transparent", color:"#F5A623", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"Inter,sans-serif" }}>
-          ðŸŽ® Practicar con simulador</button>
+           Practicar con simulador</button>
       </div>
       {/* CTA button */}
       <button style={{
@@ -345,14 +345,14 @@ function ModoPrincipiante() {
         fontFamily: 'Inter, sans-serif',
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
       }}>
-        Ã°Å¸â€œË† Ver anÃƒÂ¡lisis completo
+         Ver anlisis completo
       </button>
 
     </div>
   )
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Modo Experto Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+//  Modo Experto 
 function ModoExperto() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
@@ -378,7 +378,7 @@ function ModoExperto() {
                 background: 'rgba(245,166,35,.12)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 20,
-              }}>Ã°Å¸Å¡Â¨</div>
+              }}></div>
               <div>
                 <div style={{ fontSize: 10, color: '#F5A623', fontWeight: 600,
                   letterSpacing: 1, marginBottom: 2 }}>OPORTUNIDAD DETECTADA</div>
@@ -392,11 +392,11 @@ function ModoExperto() {
               borderRadius: 10, padding: '4px 10px',
               fontSize: 11, fontWeight: 700, color: '#EAB308',
             }}>
-              Ã¢Å¡Â  Riesgo Moderado
+               Riesgo Moderado
             </div>
           </div>
 
-          {/* buy Ã¢â€ â€™ sell arrow row */}
+          {/* buy  sell arrow row */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16,
             background: 'rgba(0,0,0,.3)', borderRadius: 14, padding: '14px 16px',
@@ -428,7 +428,7 @@ function ModoExperto() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>
             {[
               { lbl: 'Ganancia neta',      val: '2.4%',    color: '#22C55E' },
-              { lbl: 'ComisiÃƒÂ³n est.',      val: 'Bs. 16',  color: '#9CA3AF' },
+              { lbl: 'Comisin est.',      val: 'Bs. 16',  color: '#9CA3AF' },
               { lbl: 'Tiempo estimado',    val: '~8 min',  color: '#fff'    },
             ].map(item => (
               <div key={item.lbl} style={{
@@ -456,7 +456,7 @@ function ModoExperto() {
           background: 'rgba(255,255,255,.04)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 18,
-        }}>Ã°Å¸â€œÅ </div>
+        }}></div>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: '#9CA3AF',
             letterSpacing: '-.1px' }}>
@@ -510,7 +510,7 @@ function ModoExperto() {
       {/* Evolucion Experto */}
       <div style={{ background:"#13131A", borderRadius:16, padding:"16px", border:"1px solid rgba(255,255,255,.06)", marginBottom:0 }}>
         <div style={{ fontSize:14, fontWeight:700, color:"#fff", marginBottom:10 }}>Tu nivel de maestria</div>
-        <div style={{ display:"inline-flex", alignItems:"center", gap:6, background:"rgba(245,166,35,.10)", borderRadius:20, padding:"4px 12px", fontSize:12, fontWeight:700, color:"#F5A623", marginBottom:12 }}>ðŸ† Trader Avanzado</div>
+        <div style={{ display:"inline-flex", alignItems:"center", gap:6, background:"rgba(245,166,35,.10)", borderRadius:20, padding:"4px 12px", fontSize:12, fontWeight:700, color:"#F5A623", marginBottom:12 }}> Trader Avanzado</div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:8, marginBottom:12 }}>
           {[{l:"Operaciones",v:"23 exitosas",c:"#22C55E"},{l:"Precision",v:"89%",c:"#F5A623"},{l:"Ganado",v:"Bs. 1,240",c:"#fff"}].map(s=>(
             <div key={s.l} style={{ background:"rgba(255,255,255,.04)", borderRadius:12, padding:"10px 6px", textAlign:"center" }}>
@@ -520,7 +520,7 @@ function ModoExperto() {
           ))}
         </div>
         <div style={{ padding:"9px 12px", borderRadius:10, background:"rgba(0,200,150,.08)", fontSize:12, fontWeight:600, color:"#00C896" }}>
-          Â¡Estas en el top 10% de usuarios!</div>
+          Estas en el top 10% de usuarios!</div>
       </div>
       {/* CTA button */}
       <button style={{
@@ -531,14 +531,14 @@ function ModoExperto() {
         fontFamily: 'Inter, sans-serif',
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
       }}>
-        Ã°Å¸â€œâ€¹ Ver historial de arbitraje
+         Ver historial de arbitraje
       </button>
 
     </div>
   )
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Placeholder insight cards Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+//  Placeholder insight cards 
 function InsightCard({ emoji, title, value, sub, color }) {
   return (
     <div style={{
@@ -557,7 +557,7 @@ function InsightCard({ emoji, title, value, sub, color }) {
   )
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Main screen Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+//  Main screen 
 export default function SmartAIScreen() {
   const { userData, userTxs } = useApp()
   const [perfil,     setPerfil]     = useState(() => localStorage.getItem(STORAGE_KEY))
@@ -579,7 +579,7 @@ export default function SmartAIScreen() {
   const totalPuntos = userData?.totalPuntos ?? userData?.puntos ?? 0
   const txCount    = userTxs.length
   const avgBOB     = txCount > 0 ? totalBOB / txCount : 0
-  const nivel      = userData?.nivel?.name ?? userData?.nivel ?? 'Ã¢â‚¬â€'
+  const nivel      = userData?.nivel?.name ?? userData?.nivel ?? ''
 
   const isExperto  = perfil === 'experto'
 
@@ -591,7 +591,7 @@ export default function SmartAIScreen() {
 
       <div className="screen-pad" style={{ paddingTop: 16 }}>
 
-        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Top bar: perfil badge + change button Ã¢â€â‚¬Ã¢â€â‚¬ */}
+        {/*  Top bar: perfil badge + change button  */}
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
           marginBottom: 20,
@@ -601,7 +601,7 @@ export default function SmartAIScreen() {
               background: 'rgba(245,166,35,.10)', borderRadius: 20,
               padding: '4px 12px', fontSize: 12, fontWeight: 600, color: '#F5A623',
             }}>
-              {perfil === 'experto' ? 'Ã¢Å¡Â¡ Experto' : perfil === 'principiante' ? 'Ã°Å¸Å’Â± Principiante' : 'Ã¢â‚¬â€ Sin perfil'}
+              {perfil === 'experto' ? ' Experto' : perfil === 'principiante' ? ' Principiante' : ' Sin perfil'}
             </div>
           </div>
           <button
@@ -616,7 +616,7 @@ export default function SmartAIScreen() {
           </button>
         </div>
 
-        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Hero banner Ã¢â€â‚¬Ã¢â€â‚¬ */}
+        {/*  Hero banner  */}
         <div style={{
           background: 'linear-gradient(135deg, #1A1A2E 0%, #16213E 100%)',
           borderRadius: 20, padding: '20px 18px', marginBottom: 20,
@@ -629,65 +629,65 @@ export default function SmartAIScreen() {
             backgroundSize: '20px 20px',
           }}/>
           <div style={{ position: 'relative', zIndex: 1 }}>
-            <div style={{ fontSize: 28, marginBottom: 8 }}>Ã°Å¸Â¤â€“</div>
+            <div style={{ fontSize: 28, marginBottom: 8 }}></div>
             <div style={{ fontSize: 17, fontWeight: 800, color: '#fff', letterSpacing: '-.3px', marginBottom: 6 }}>
-              AnÃƒÂ¡lisis inteligente
+              Anlisis inteligente
             </div>
             <div style={{ fontSize: 13, color: '#9CA3AF', lineHeight: 1.6 }}>
               {isExperto
-                ? 'Visualiza mÃƒÂ©tricas avanzadas, tendencias de cashback y optimizaciÃƒÂ³n de nivel basadas en tus transacciones reales.'
-                : 'Te ayudamos a entender tus gastos, cuÃƒÂ¡nto cashback ganaste y cÃƒÂ³mo subir de nivel de forma sencilla.'}
+                ? 'Visualiza mtricas avanzadas, tendencias de cashback y optimizacin de nivel basadas en tus transacciones reales.'
+                : 'Te ayudamos a entender tus gastos, cunto cashback ganaste y cmo subir de nivel de forma sencilla.'}
             </div>
           </div>
         </div>
 
-        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Insight grid Ã¢â€â‚¬Ã¢â€â‚¬ */}
+        {/*  Insight grid  */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
           <InsightCard
-            emoji="Ã°Å¸â€™Â°" title="Cashback total"
+            emoji="" title="Cashback total"
             value={`${cashUSDT.toFixed(isExperto ? 4 : 2)} USDT`}
-            sub={isExperto ? `Ã¢â€°Ë† Bs. ${(cashUSDT * 13.21).toFixed(2)}` : 'en tu cuenta'}
+            sub={isExperto ? ` Bs. ${(cashUSDT * 13.21).toFixed(2)}` : 'en tu cuenta'}
             color="#00C896"
           />
           <InsightCard
-            emoji="Ã¢Â­Â" title="BanexPoints"
+            emoji="" title="BanexPoints"
             value={Math.round(totalPuntos).toLocaleString()}
             sub="puntos acumulados"
             color="#F5A623"
           />
           <InsightCard
-            emoji="Ã°Å¸Ââ€ " title="Nivel actual"
+            emoji="" title="Nivel actual"
             value={nivel}
             sub={isExperto ? `${totalBOB.toFixed(2)} BOB gastados` : 'sigue comprando para subir'}
             color="#fff"
           />
           <InsightCard
-            emoji="Ã°Å¸â€œÅ " title={isExperto ? 'Ticket promedio' : 'Pagos realizados'}
+            emoji="" title={isExperto ? 'Ticket promedio' : 'Pagos realizados'}
             value={isExperto ? `Bs. ${avgBOB.toFixed(2)}` : txCount}
             sub={isExperto ? `sobre ${txCount} transacciones` : 'transacciones completadas'}
             color="#9CA3AF"
           />
         </div>
 
-        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Principiante view Ã¢â€â‚¬Ã¢â€â‚¬ */}
+        {/*  Principiante view  */}
         {perfil === 'principiante' && <ModoPrincipiante />}
 
-        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Experto view Ã¢â€â‚¬Ã¢â€â‚¬ */}
+        {/*  Experto view  */}
         {perfil === 'experto' && <ModoExperto />}
 
-        {/* Ã¢â€â‚¬Ã¢â€â‚¬ Coming soon section Ã¢â€â‚¬Ã¢â€â‚¬ */}
+        {/*  Coming soon section  */}
         <div style={{
           background: '#13131A', borderRadius: 16, padding: '18px',
           border: '1px solid rgba(255,255,255,.06)',
         }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 14, letterSpacing: '-.1px' }}>
-            PrÃƒÂ³ximamente
+            Prximamente
           </div>
           {[
-            { emoji:'Ã°Å¸â€œË†', label:'ProyecciÃƒÂ³n de cashback mensual' },
-            { emoji:'Ã°Å¸Å½Â¯', label:'Recomendaciones para subir de nivel' },
-            { emoji:'Ã°Å¸â€â€', label:'Alertas de oportunidades de puntos' },
-            { emoji:'Ã°Å¸Â¤Â', label:'Comparativa con usuarios similares' },
+            { emoji:'', label:'Proyeccin de cashback mensual' },
+            { emoji:'', label:'Recomendaciones para subir de nivel' },
+            { emoji:'', label:'Alertas de oportunidades de puntos' },
+            { emoji:'', label:'Comparativa con usuarios similares' },
           ].map((item, i) => (
             <div key={i} style={{
               display: 'flex', alignItems: 'center', gap: 12,
@@ -717,3 +717,4 @@ export default function SmartAIScreen() {
     </div>
   )
 }
+
